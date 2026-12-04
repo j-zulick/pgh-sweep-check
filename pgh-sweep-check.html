@@ -48,6 +48,7 @@
       <h2>Posted rule</h2>
       <p id="sample-note" hidden>Fictional block. Switch between the north and south curbs to see their different posted dates.</p>
       <div class="inputs">
+        <label class="wide">Evidence source <select id="source"><option value="manual">Driver-entered sign only</option><option value="hamilton">Hamilton Ave, Rosedale St to Mulford St · City snapshot + sign</option></select></label>
         <label class="wide">Block or cross streets <input id="block" maxlength="140" placeholder="Street between two intersections" autocomplete="off"></label>
         <label>Curb side <select id="side"><option value="">Choose</option><option>North</option><option>South</option><option>East</option><option>West</option><option>Odd-numbered</option><option>Even-numbered</option></select></label>
         <label>Date to check <input id="date" type="date"></label>
@@ -79,12 +80,23 @@
     <summary>City route estimate for Hamilton Avenue</summary>
     <p>Rosedale Street to Mulford Street. Face toward Mulford Street. The City centerline points east-southeast, with the north curb on the left and the south curb on the right.</p>
     <ul id="city-routes"></ul>
-    <small>Dates are route estimates for the entered date or today, before holiday or weather changes. The City row has no posted hours. Check the sign for the exact curb. City snapshot observed December 4, 2026. <a href="https://data.wprdc.org/dataset/pittsburgh-street-centerlines">City/WPRDC field definitions</a></small>
+    <p id="city-status"></p>
+    <small>Choose this block as the evidence source to check a curb sign against the saved City route. A sign date that disagrees with the route holds. Dates are route estimates for the entered date or today, before holiday or weather changes. The City row has no posted hours. Check the sign for the exact curb. City snapshot observed December 4, 2026. <a href="https://data.wprdc.org/dataset/pittsburgh-street-centerlines">City/WPRDC field definitions</a></small>
   </details>
   <footer>
     <small><a href="https://www.pittsburghpa.gov/Resident-Services/Road-Maintenance/Street-Maintenance/Street-Sweeping">City sweeping rules</a> · <a href="https://content.govdelivery.com/accounts/PAPITT/bulletins/410d2fd">March 31, 2026 city bulletin</a> · <a href="https://www.pittsburghpa.gov/Resident-Services/Trash-Recycling/Collection-Schedule-and-Newsletter">City observed dates</a>. Check nearby signs, arrows, posted hours and temporary notices. This check covers the entered sweeping rule only.</small>
   </footer>
 </main>
+<script type="application/json" id="city-snapshot">
+{
+  "source":{"service":"https://services1.arcgis.com/YZCmUqbcsUpOKfj7/arcgis/rest/services/PavementPublic/FeatureServer","layerId":0,"layerName":"Pavement Feature Layer","observed":"2026-12-04","query":"where=carteid='17398'&outFields=OBJECTID_1,carteid,streetname,fromstreet,tostreet,sweep_left,sweep_right&outSR=4326&returnGeometry=true&resultRecordCount=2&f=json","expectedFeatures":1},
+  "objectIdFieldName":"OBJECTID_1",
+  "geometryType":"esriGeometryPolyline",
+  "spatialReference":{"wkid":4326},
+  "fields":[{"name":"OBJECTID_1","type":"esriFieldTypeOID"},{"name":"carteid","type":"esriFieldTypeString"},{"name":"streetname","type":"esriFieldTypeString"},{"name":"fromstreet","type":"esriFieldTypeString"},{"name":"tostreet","type":"esriFieldTypeString"},{"name":"sweep_left","type":"esriFieldTypeString"},{"name":"sweep_right","type":"esriFieldTypeString"}],
+  "features":[{"attributes":{"OBJECTID_1":39,"carteid":"17398","streetname":"HAMILTON AVE","fromstreet":"ROSEDALE ST","tostreet":"MULFORD ST","sweep_left":"2SW10A-4M","sweep_right":"2SW10B-4T"},"geometry":{"paths":[[[-79.886016321389,40.4520069138265],[-79.8856574623993,40.4519257654896],[-79.8856045174931,40.4519138733592]]]}}]
+}
+</script>
 <script id="sweep-engine">
   const eastern = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -97,10 +109,17 @@
   const iso = instant => instant.toISOString().replace(/[-:]/g, '').replace('.000', '');
   const inSeason = date => date.slice(5) >= '04-01' && date.slice(5) <= '11-30';
   const weekdayCodes = { M: 1, T: 2, W: 3, R: 4, F: 5 };
-  const cityRoutes = [
-    { curb: 'North (left)', code: '2SW10A-4M' },
-    { curb: 'South (right)', code: '2SW10B-4T' }
-  ];
+  const cityLayer = {
+    service: 'https://services1.arcgis.com/YZCmUqbcsUpOKfj7/arcgis/rest/services/PavementPublic/FeatureServer',
+    layerId: 0, objectIdFieldName: 'OBJECTID_1', geometryType: 'esriGeometryPolyline', wkid: 4326
+  };
+  const cityFields = {
+    OBJECTID_1: 'esriFieldTypeOID', carteid: 'esriFieldTypeString', streetname: 'esriFieldTypeString',
+    fromstreet: 'esriFieldTypeString', tostreet: 'esriFieldTypeString',
+    sweep_left: 'esriFieldTypeString', sweep_right: 'esriFieldTypeString'
+  };
+  const citySegment = { carteid: '17398', streetname: 'HAMILTON AVE', fromstreet: 'ROSEDALE ST', tostreet: 'MULFORD ST' };
+  const cityBlock = 'Hamilton Ave, Rosedale St to Mulford St';
   const fictionalSigns = {
     North: { date: '2026-09-14', start: '09:00', end: '11:00' },
     South: { date: '2026-09-15', start: '11:00', end: '13:00' }
@@ -168,6 +187,72 @@
     };
   }
 
+  // Saved City source -> verified curb routes. Any gap returns "unavailable", never a rule.
+  function readCitySnapshot(text) {
+    const unavailable = reason => ({ status: 'unavailable', reason: 'City evidence unavailable: ' + reason });
+    let data;
+    try { data = JSON.parse(text); } catch { return unavailable('the saved source is truncated or not valid JSON.'); }
+    const source = data?.source ?? {};
+    if (source.service !== cityLayer.service || source.layerId !== cityLayer.layerId ||
+        data.objectIdFieldName !== cityLayer.objectIdFieldName || data.geometryType !== cityLayer.geometryType ||
+        data.spatialReference?.wkid !== cityLayer.wkid) return unavailable('the source is not the expected City pavement layer.');
+    if (!validDay(source.observed)) return unavailable('the saved-source date is missing.');
+    const declared = new Map((Array.isArray(data.fields) ? data.fields : []).map(field => [field?.name, field?.type]));
+    for (const [name, type] of Object.entries(cityFields)) {
+      if (!declared.has(name)) return unavailable(`required field ${name} is missing or renamed.`);
+      if (declared.get(name) !== type) return unavailable(`required field ${name} changed type.`);
+    }
+    const features = Array.isArray(data.features) ? data.features : [];
+    if (data.exceededTransferLimit === true || !Number.isInteger(source.expectedFeatures) ||
+        features.length !== source.expectedFeatures || features.length !== 1) {
+      return unavailable('the saved source is incomplete or does not contain exactly one segment.');
+    }
+    const { attributes = {}, geometry } = features[0] ?? {};
+    for (const [name, type] of Object.entries(cityFields)) {
+      if (!(name in attributes)) return unavailable(`segment value ${name} is missing.`);
+      const value = attributes[name];
+      const ok = type === 'esriFieldTypeOID' ? Number.isInteger(value) : typeof value === 'string';
+      if (!ok) return unavailable(`segment value ${name} does not match its declared type.`);
+    }
+    for (const [name, expected] of Object.entries(citySegment)) {
+      if (attributes[name].trim() !== expected) return unavailable('the segment identity does not match carteid 17398, Hamilton Ave, Rosedale St to Mulford St.');
+    }
+    const left = decodeRoute(attributes.sweep_left);
+    const right = decodeRoute(attributes.sweep_right);
+    if (!left || !right) return unavailable('a curb route is blank or not a supported City route code.');
+    const paths = geometry?.paths;
+    const path = Array.isArray(paths) && paths.length === 1 ? paths[0] : null;
+    const points = Array.isArray(path) && path.length >= 2 &&
+      path.every(point => Array.isArray(point) && point.length >= 2 && point.every(Number.isFinite));
+    if (!points) return unavailable('the segment geometry is missing or incomplete.');
+    const [[x0, y0], [x1, y1]] = [path[0], path.at(-1)];
+    // Drawn Rosedale -> Mulford toward east-southeast: left faces north, right faces south.
+    if (!(x1 - x0 > Math.abs(y1 - y0))) return unavailable('the line direction no longer supports north = left and south = right.');
+    return {
+      status: 'verified', observed: source.observed, carteid: citySegment.carteid, block: cityBlock,
+      routes: { North: { curb: 'left', ...left }, South: { curb: 'right', ...right } }
+    };
+  }
+
+  const routeMatches = (route, date) => validDay(date) &&
+    new Date(date).getUTCDay() === route.weekday && Math.ceil(Number(date.slice(8)) / 7) === route.week;
+
+  function checkCityCurb(input, snapshotText, today, now) {
+    const evidence = readCitySnapshot(snapshotText);
+    if (evidence.status !== 'verified') {
+      return { state: 'hold', evidence: 'unavailable', title: 'City evidence unavailable', reason: evidence.reason };
+    }
+    const route = evidence.routes[input.side];
+    const held = reason => ({ state: 'hold', evidence: 'verified', title: 'Hold for verification', reason, route: route?.code, observed: evidence.observed });
+    if (!route) return held('The City snapshot maps only the north (left) and south (right) curbs of this block.');
+    if (input.rule === 'posted' && validDay(input.date) && !routeMatches(route, input.date)) {
+      return held(`The posted sign date conflicts with City route ${route.code} for the ${input.side.toLowerCase()} curb. Confirm the sign or contact 311.`);
+    }
+    const result = checkSweep({ ...input, block: evidence.block, sample: false }, today, now);
+    const text = result.text && result.text + `City route ${route.code} (${route.curb} curb), saved source observed ${evidence.observed}.\n`;
+    return { ...result, text, evidence: 'verified', route: route.code, observed: evidence.observed };
+  }
+
   const escapeCalendar = value => value.replaceAll('\\', '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/([;,])/g, '\\$1');
   function foldCalendar(line) {
     const encoder = new TextEncoder();
@@ -203,36 +288,64 @@
 <script id="sweep-ui">
   const byId = id => document.getElementById(id);
   const fields = ['block', 'side', 'date', 'start', 'end', 'checked', 'rule', 'holiday', 'temporary'];
+  const snapshotText = () => byId('city-snapshot').textContent;
   const form = byId('check');
   let sample = false;
   let output;
   function showCityRoutes() {
     const from = validDay(byId('date').value) ? byId('date').value : eastern.format(new Date()).slice(0, 10);
-    const rows = cityRoutes.map(({ curb, code }) => {
+    const city = readCitySnapshot(snapshotText());
+    const rows = city.status !== 'verified' ? [] : Object.entries(city.routes).map(([side, { curb, code }]) => {
       const line = document.createElement('li');
-      line.textContent = `${curb} · ${code} · ${nextRouteDate(code, from) ?? 'Unknown date'}`;
+      line.textContent = `${side} (${curb}) · ${code} · ${nextRouteDate(code, from) ?? 'Unknown date'}`;
       return line;
     });
     byId('city-routes').replaceChildren(...rows);
+    byId('city-status').textContent = city.status === 'verified'
+      ? `Verified saved source: carteid ${city.carteid}, layer ${cityLayer.layerId}, observed ${city.observed}.`
+      : city.reason;
   }
-  function show() {
+  function evaluate() {
     const input = Object.fromEntries(fields.map(id => [id, byId(id).value]));
     const now = new Date();
-    const result = checkSweep({ ...input, sample }, eastern.format(now).slice(0, 10), now);
+    const today = eastern.format(now).slice(0, 10);
+    const result = byId('source').value === 'hamilton'
+      ? checkCityCurb(input, snapshotText(), today, now)
+      : checkSweep({ ...input, sample }, today, now);
+    return { input, result };
+  }
+  function clearOutput() {
+    output = null;
+    byId('exports').hidden = true;
+  }
+  function show() {
+    const { input, result } = evaluate();
     byId('panel').dataset.state = result.state;
     byId('decision').textContent = result.title;
     byId('reason').textContent = result.reason;
     const context = sample ? 'Fictional block and sign' : input.block && 'Driver-entered sign · ' + input.block;
     const checked = validDay(input.checked) ? `Sign checked ${input.checked}` : '';
-    byId('evidence').textContent = [context, checked].filter(Boolean).join(' · ');
-    output = result;
-    byId('exports').hidden = !result.calendar;
+    const city = result.evidence === 'verified' ? [result.route && `City route ${result.route}`, `City source saved ${result.observed}`].filter(Boolean).join(' · ')
+      : result.evidence === 'unavailable' ? 'City evidence unavailable · no rule inferred' : '';
+    byId('evidence').textContent = [context, city, checked].filter(Boolean).join(' · ');
+    clearOutput();
+    if (result.state === 'posted' && result.calendar && result.text) {
+      output = result;
+      byId('exports').hidden = false;
+    }
     showCityRoutes();
   }
   form.addEventListener('submit', event => { event.preventDefault(); show(); });
+  byId('source').addEventListener('change', () => {
+    if (byId('source').value === 'hamilton') {
+      if (sample) byId('sample').click();
+      byId('source').value = 'hamilton';
+      byId('block').value = cityBlock;
+    }
+    byId('block').readOnly = byId('source').value === 'hamilton';
+  });
   form.addEventListener('input', () => {
-    output = null;
-    byId('exports').hidden = true;
+    clearOutput();
     byId('panel').dataset.state = '';
     byId('decision').textContent = 'Ready to check';
     byId('reason').textContent = 'Check this date to apply the edited rule.';
@@ -248,6 +361,8 @@
   byId('side').addEventListener('change', () => { if (sample) loadFictionalCurb(); });
   byId('sample').addEventListener('click', () => {
     byId('sample-note').hidden = sample;
+    byId('source').value = 'manual';
+    byId('block').readOnly = false;
     if (sample) {
       form.reset();
       sample = false;
@@ -264,8 +379,14 @@
     byId('sample').textContent = 'Clear sample block';
     loadFictionalCurb();
   });
-  function download(content, type, extension) {
-    if (!content) return;
+  function download(kind, type, extension) {
+    // Re-run the decision at export time: a hold or any edited input withholds the file.
+    const { result } = evaluate();
+    const content = result.state === 'posted' ? result[kind] : null;
+    if (!output || !content || content !== output[kind]) {
+      show();
+      return;
+    }
     const url = URL.createObjectURL(new Blob([content], { type: type + ';charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
@@ -273,8 +394,8 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  byId('calendar').addEventListener('click', () => download(output?.calendar, 'text/calendar', '.ics'));
-  byId('plain').addEventListener('click', () => download(output?.text, 'text/plain', '.txt'));
+  byId('calendar').addEventListener('click', () => download('calendar', 'text/calendar', '.ics'));
+  byId('plain').addEventListener('click', () => download('text', 'text/plain', '.txt'));
   showCityRoutes();
 </script>
 </html>

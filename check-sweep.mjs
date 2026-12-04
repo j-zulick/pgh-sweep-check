@@ -89,3 +89,125 @@ test('calendar escapes separators and folds UTF-8 lines', () => {
   assert.match(longName, /Étée\\,/);
   assert.ok(longName.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
 });
+
+// Saved City source -> curb decision guard (fixture only; no network).
+const { readCitySnapshot, checkCityCurb } = runInNewContext(
+  script + '\n;({ readCitySnapshot, checkCityCurb })', { TextEncoder });
+const snapshotText = html.match(/<script type="application\/json" id="city-snapshot">([\s\S]+?)<\/script>/)[1];
+const mutate = edit => { const data = JSON.parse(snapshotText); edit(data); return JSON.stringify(data); };
+const feature = data => data.features[0].attributes;
+// Hypothetical driver sign entries for tests only; no curb sign was checked on this block.
+const hamilton = {
+  North: { side: 'North', date: '2027-04-26', start: '09:00', end: '11:00' },
+  South: { side: 'South', date: '2027-04-27', start: '12:00', end: '14:00' }
+};
+const cityCheck = (changes = {}, text = snapshotText, side = 'North') => checkCityCurb({
+  block: 'ignored', checked: '2027-04-19', rule: 'posted', holiday: 'ordinary', temporary: 'clear',
+  ...hamilton[side], ...changes
+}, text, '2027-04-20', new Date('2027-04-20T12:00Z'));
+
+test('saved City source binds carteid 17398 routes to curbs by line direction', () => {
+  const city = readCitySnapshot(snapshotText);
+  assert.equal(city.status, 'verified');
+  assert.equal(city.observed, '2026-12-04');
+  assert.equal(city.carteid, '17398');
+  assert.equal(city.routes.North.code, '2SW10A-4M');
+  assert.equal(city.routes.North.curb, 'left');
+  assert.equal(city.routes.South.code, '2SW10B-4T');
+  assert.equal(city.routes.South.curb, 'right');
+});
+test('verified City route plus matching sign exports one Eastern-time reminder per curb', () => {
+  const north = cityCheck();
+  assert.equal(north.state, 'posted');
+  assert.equal(north.evidence, 'verified');
+  assert.equal(north.route, '2SW10A-4M');
+  assert.match(north.calendar, /DTSTART:20270426T130000Z\r\nDTEND:20270426T150000Z/);
+  assert.match(north.text, /^STREET SWEEPING REMINDER\nHamilton Ave, Rosedale St to Mulford St\nNorth curb/);
+  assert.match(north.text, /City route 2SW10A-4M \(left curb\), saved source observed 2026-12-04/);
+  const south = cityCheck({}, snapshotText, 'South');
+  assert.equal(south.state, 'posted');
+  assert.equal(south.route, '2SW10B-4T');
+  assert.match(south.calendar, /DTSTART:20270427T160000Z/);
+});
+test('City path keeps sign, season, holiday and Eastern-time controls', () => {
+  for (const [changes, state] of [
+    [{ checked: '2027-03-01' }, 'hold'], [{ checked: '' }, 'hold'], [{ holiday: 'unknown' }, 'hold'],
+    [{ holiday: 'observed' }, 'inactive'], [{ temporary: 'posted' }, 'hold'], [{ rule: 'conflict' }, 'hold'],
+    [{ rule: 'unknown' }, 'hold'], [{ date: '2026-12-28', checked: '2026-12-20' }, 'inactive'],
+    [{ end: '08:00' }, 'hold'], [{ side: 'East' }, 'hold']
+  ]) {
+    const result = cityCheck(changes);
+    assert.equal(result.state, state, JSON.stringify(changes));
+    assert.equal(result.calendar ?? null, null);
+    assert.equal(result.text ?? null, null);
+  }
+  const past = checkCityCurb({ block: '', checked: '2027-04-19', rule: 'posted', holiday: 'ordinary', temporary: 'clear', ...hamilton.North },
+    snapshotText, '2027-04-26', new Date('2027-04-26T14:00Z'));
+  assert.equal(past.calendar, null);
+});
+test('posted sign conflicting with the City route holds with verified evidence', () => {
+  for (const changes of [{ date: '2027-04-19', checked: '2027-04-12' }, { side: 'South' }]) {
+    const result = cityCheck(changes);
+    assert.equal(result.state, 'hold');
+    assert.equal(result.evidence, 'verified');
+    assert.match(result.reason, /conflicts with City route/);
+    assert.equal(result.calendar ?? null, null);
+  }
+});
+const brokenSources = [
+  ['truncated source text', snapshotText.slice(0, Math.floor(snapshotText.length * 0.6)), 'truncated'],
+  ['empty source text', '', 'truncated'],
+  ['transfer limit exceeded', mutate(d => { d.exceededTransferLimit = true; }), 'incomplete'],
+  ['feature dropped', mutate(d => { d.features = []; }), 'incomplete'],
+  ['extra feature', mutate(d => { d.features.push(d.features[0]); }), 'incomplete'],
+  ['expected count missing', mutate(d => { delete d.source.expectedFeatures; }), 'incomplete'],
+  ['missing required field', mutate(d => { d.fields = d.fields.filter(f => f.name !== 'tostreet'); }), 'tostreet is missing'],
+  ['renamed required field', mutate(d => {
+    d.fields.find(f => f.name === 'sweep_left').name = 'sweepleft';
+    const a = feature(d); a.sweepleft = a.sweep_left; delete a.sweep_left;
+  }), 'sweep_left is missing or renamed'],
+  ['declared type changed', mutate(d => { d.fields.find(f => f.name === 'carteid').type = 'esriFieldTypeInteger'; }), 'changed type'],
+  ['value type changed', mutate(d => { feature(d).carteid = 17398; }), 'declared type'],
+  ['value missing', mutate(d => { delete feature(d).sweep_right; }), 'sweep_right is missing'],
+  ['blank route', mutate(d => { feature(d).sweep_left = '  '; }), 'route'],
+  ['null route', mutate(d => { feature(d).sweep_right = null; }), 'declared type'],
+  ['invalid route', mutate(d => { feature(d).sweep_right = '2SW10B-5T'; }), 'route'],
+  ['different layer', mutate(d => { d.source.layerId = 1; }), 'expected City pavement layer'],
+  ['different service', mutate(d => { d.source.service = d.source.service.replace('PavementPublic', 'Other'); }), 'expected City pavement layer'],
+  ['different object id field', mutate(d => { d.objectIdFieldName = 'OBJECTID'; }), 'expected City pavement layer'],
+  ['different spatial reference', mutate(d => { d.spatialReference.wkid = 3857; }), 'expected City pavement layer'],
+  ['missing saved-source date', mutate(d => { delete d.source.observed; }), 'date'],
+  ['inconsistent carteid', mutate(d => { feature(d).carteid = '17399'; }), 'identity'],
+  ['inconsistent street', mutate(d => { feature(d).tostreet = 'LINCOLN AVE'; }), 'identity'],
+  ['reversed geometry', mutate(d => { d.features[0].geometry.paths[0].reverse(); }), 'direction'],
+  ['geometry truncated to one point', mutate(d => { d.features[0].geometry.paths[0].length = 1; }), 'geometry'],
+  ['geometry missing', mutate(d => { delete d.features[0].geometry; }), 'geometry']
+];
+for (const [name, text, why] of brokenSources) {
+  test(`City evidence unavailable: ${name}`, () => {
+    const city = readCitySnapshot(text);
+    assert.equal(city.status, 'unavailable');
+    assert.ok(city.reason.includes(why), city.reason);
+    assert.equal(city.routes, undefined);
+    for (const side of ['North', 'South']) {
+      const result = cityCheck({}, text, side);
+      assert.equal(result.state, 'hold');
+      assert.equal(result.evidence, 'unavailable');
+      assert.equal(result.title, 'City evidence unavailable');
+      assert.equal(result.calendar ?? null, null);
+      assert.equal(result.text ?? null, null);
+    }
+  });
+}
+test('a hold after a successful selection withholds both exports', () => {
+  const before = cityCheck();
+  assert.ok(before.calendar && before.text);
+  for (const after of [cityCheck({}, brokenSources[0][1]), cityCheck({ date: '2027-04-19', checked: '2027-04-12' }), cityCheck({ temporary: 'posted' })]) {
+    assert.equal(after.state, 'hold');
+    assert.equal(after.calendar ?? null, null);
+    assert.equal(after.text ?? null, null);
+  }
+  const ui = html.match(/<script id="sweep-ui">([\s\S]+?)<\/script>/)[1];
+  assert.match(ui, /function download\(kind[\s\S]+?const \{ result \} = evaluate\(\);[\s\S]+?content !== output\[kind\]/);
+  assert.match(ui, /clearOutput\(\);\s+if \(result\.state === 'posted' && result\.calendar && result\.text\)/);
+});
