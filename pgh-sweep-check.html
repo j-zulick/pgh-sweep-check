@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pittsburgh Sweep Check</title>
+<style>
+  :root { color-scheme: light; font: 17px/1.55 system-ui, sans-serif; color: #202821; background: #f5f4ee; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  main { max-width: 65rem; margin: auto; padding: clamp(1rem, 5vw, 3.5rem); }
+  header { border-top: 5px solid #7c4c00; padding: 1rem 0; }
+  h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.45rem); line-height: 1.13; letter-spacing: -.04em; }
+  h2 { margin: 0 0 .5rem; font-size: 1.24rem; }
+  p { margin: 0 0 1rem; }
+  header p { margin: .6rem 0 0; max-width: 55ch; }
+  .grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+  form, .panel { background: #fffefa; border: 1px solid #d5d6ca; border-radius: .65rem; padding: clamp(.85rem, 3vw, 1.4rem); }
+  .panel { border-top: 4px solid #2b5a46; }
+  .panel[data-state="hold"] { border-top-color: #9b5a06; }
+  .inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .wide { grid-column: 1 / -1; }
+  label { display: block; font-weight: 650; font-size: .92rem; }
+  input, select, button { font: inherit; min-height: 44px; }
+  input, select { display: block; margin: .2rem 0 0; width: 100%; min-width: 0; padding: .35rem .55rem; border: 1px solid #7b8176; border-radius: .3rem; color: inherit; background: #fff; }
+  button { padding: .45rem .85rem; color: #fff; background: #234d3b; border: 1px solid #234d3b; border-radius: .35rem; font-weight: 650; cursor: pointer; }
+  button.secondary { color: #234d3b; background: #fffefa; }
+  .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+  :focus-visible { outline: 3px solid #1165a6; outline-offset: 3px; }
+  a { color: #165442; }
+  small { display: block; color: #4f584f; }
+  footer { margin-top: 1.25rem; }
+  details { margin-top: 1.25rem; padding: 1rem 1.25rem; border: 1px solid #d5d6ca; border-radius: .65rem; background: #fffefa; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p, details ul { margin: .55rem 0; }
+  #exports { margin-top: 1rem; }
+  #evidence { overflow-wrap: anywhere; }
+  @media (max-width: 48rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 26rem) { .inputs { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<main>
+  <header>
+    <h1>Pittsburgh Sweep Check</h1>
+    <p>Check one side of one block against a dated street-cleaning sign. Dates and times use Eastern time.</p>
+  </header>
+  <div class="grid">
+    <form id="check" novalidate>
+      <h2>Posted rule</h2>
+      <p id="sample-note" hidden>Fictional block. Switch between the north and south curbs to see their different posted dates.</p>
+      <div class="inputs">
+        <label class="wide">Block or cross streets <input id="block" maxlength="140" placeholder="Street between two intersections" autocomplete="off"></label>
+        <label>Curb side <select id="side"><option value="">Choose</option><option>North</option><option>South</option><option>East</option><option>West</option><option>Odd-numbered</option><option>Even-numbered</option></select></label>
+        <label>Date to check <input id="date" type="date"></label>
+        <label>Posted start <input id="start" type="time"></label>
+        <label>Posted end <input id="end" type="time"></label>
+        <label>Sign checked on <input id="checked" type="date"></label>
+        <label>Posted rule for this date <select id="rule"><option value="unknown">Unclear</option><option value="posted">Applies</option><option value="other">Does not apply</option><option value="conflict">Conflicting evidence</option></select></label>
+        <label class="wide">City holiday status for this date <select id="holiday"><option value="unknown">Unverified</option><option value="ordinary">Verified regular day</option><option value="observed">Verified observed city holiday</option></select></label>
+        <label class="wide">Temporary signs for this curb and date <select id="temporary"><option value="unknown">Unverified</option><option value="clear">Checked, no temporary restriction seen</option><option value="posted">Temporary restriction posted</option></select></label>
+      </div>
+      <div class="actions">
+        <button type="submit">Check this date</button>
+        <button type="button" class="secondary" id="sample">Try a sample block</button>
+      </div>
+    </form>
+    <section class="panel" id="panel" aria-labelledby="decision">
+      <div role="status" aria-atomic="true">
+        <h2 id="decision">Check a posted rule</h2>
+        <p id="reason">Use the sign for the exact curb. Compare its dates and hours with the city guidance below.</p>
+        <small id="evidence"></small>
+      </div>
+      <div class="actions" id="exports" hidden>
+        <button type="button" id="calendar">Download reminder (.ics)</button>
+        <button type="button" id="plain" class="secondary">Download plain text</button>
+      </div>
+    </section>
+  </div>
+  <details>
+    <summary>City route estimate for Hamilton Avenue</summary>
+    <p>Rosedale Street to Mulford Street. Face toward Mulford Street. The City centerline points east-southeast, with the north curb on the left and the south curb on the right.</p>
+    <ul id="city-routes"></ul>
+    <small>Dates are route estimates for the entered date or today, before holiday or weather changes. The City row has no posted hours. Check the sign for the exact curb. City snapshot observed December 4, 2026. <a href="https://data.wprdc.org/dataset/pittsburgh-street-centerlines">City/WPRDC field definitions</a></small>
+  </details>
+  <footer>
+    <small><a href="https://www.pittsburghpa.gov/Resident-Services/Road-Maintenance/Street-Maintenance/Street-Sweeping">City sweeping rules</a> · <a href="https://content.govdelivery.com/accounts/PAPITT/bulletins/410d2fd">March 31, 2026 city bulletin</a> · <a href="https://www.pittsburghpa.gov/Resident-Services/Trash-Recycling/Collection-Schedule-and-Newsletter">City observed dates</a>. Check nearby signs, arrows, posted hours and temporary notices. This check covers the entered sweeping rule only.</small>
+  </footer>
+</main>
+<script id="sweep-engine">
+  const eastern = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  const validDay = value => day.test(value) && !isNaN(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+  const iso = instant => instant.toISOString().replace(/[-:]/g, '').replace('.000', '');
+  const inSeason = date => date.slice(5) >= '04-01' && date.slice(5) <= '11-30';
+  const weekdayCodes = { M: 1, T: 2, W: 3, R: 4, F: 5 };
+  const cityRoutes = [
+    { curb: 'North (left)', code: '2SW10A-4M' },
+    { curb: 'South (right)', code: '2SW10B-4T' }
+  ];
+  const fictionalSigns = {
+    North: { date: '2026-09-14', start: '09:00', end: '11:00' },
+    South: { date: '2026-09-15', start: '11:00', end: '13:00' }
+  };
+
+  function decodeRoute(raw) {
+    const code = typeof raw === 'string' ? raw.trim() : '';
+    const match = /^[1-9][0-9]*SW[1-9][0-9]*[A-Z]?-([1-4])([MTWRF])$/.exec(code);
+    return match ? { code, week: Number(match[1]), weekday: weekdayCodes[match[2]] } : null;
+  }
+
+  function nextRouteDate(raw, from) {
+    const route = decodeRoute(raw);
+    if (!route || !validDay(from)) return null;
+    const month = new Date(from);
+    month.setUTCDate(1);
+    for (let index = 0; index < 12; index += 1) {
+      const dayOfMonth = 1 + (route.weekday - month.getUTCDay() + 7) % 7 + 7 * (route.week - 1);
+      const date = new Date(month.getTime() + (dayOfMonth - 1) * 86400000).toISOString().slice(0, 10);
+      if (date >= from && inSeason(date)) return date;
+      month.setUTCMonth(month.getUTCMonth() + 1);
+    }
+    return null;
+  }
+
+  function easternInstant(date, clock) {
+    const wall = Date.parse(`${date}T${clock}:00Z`);
+    const candidates = [4, 5].map(hours => new Date(wall + hours * 3600000));
+    const matches = candidates.filter(instant => eastern.format(instant) === `${date} ${clock}`);
+    return matches.length === 1 ? matches[0] : null;
+  }
+
+  function checkSweep(input, today, now) {
+    const { block, side, date, start, end, checked, rule, holiday, temporary, sample } = input;
+    const hold = reason => ({ state: 'hold', title: 'Hold for verification', reason });
+    const inactive = reason => ({ state: 'inactive', title: 'No sweeping window from this check', reason });
+    if (!block.trim() || !['North', 'South', 'East', 'West', 'Odd-numbered', 'Even-numbered'].includes(side) || !validDay(date)) {
+      return hold('Enter a block, unambiguous curb side and valid date.');
+    }
+    if (temporary === 'posted') return hold('A temporary restriction is posted. Follow its dates, hours, arrows and curb limits.');
+    if (rule === 'conflict') return hold('The posted rule and other evidence conflict. Confirm the sign for this curb or contact 311.');
+    if (!validDay(checked) || checked > today || checked > date) return hold('Enter when the sign was checked, on or before the date in question and today.');
+    if (!inSeason(date)) return inactive('This date is outside the city’s April 1–November 30 sweeping season.');
+    if (holiday === 'observed') return inactive('The city cancels posted street cleaning on observed holidays and resumes at the next signed cleaning day.');
+    if (Date.parse(date) - Date.parse(checked) > 30 * 86400000) return hold('The sign observation is more than 30 days before this date. Recheck the curb before relying on it.');
+    if (rule === 'other') return inactive('The checked sign does not list this date for this curb.');
+    if (temporary !== 'clear') return hold('Check this curb for temporary signs before making a reminder.');
+    if (rule !== 'posted' || holiday !== 'ordinary') return hold('Confirm that the sign applies on this date and verify the city holiday status.');
+    if (!time.test(start) || !time.test(end) || start >= end) return hold('Enter the same-day start and end printed on the sign.');
+    const begins = easternInstant(date, start);
+    const ends = easternInstant(date, end);
+    if (!begins || !ends) return hold('The time is ambiguous in Eastern time. Confirm the intended window.');
+    const past = !sample && (date < today || (now && begins <= now));
+    const title = past ? 'Posted window already started' : 'Move your car before ' + start + ' ET';
+    const text = [
+      sample ? 'FICTIONAL STREET SWEEPING EXAMPLE' : 'STREET SWEEPING REMINDER',
+      block, side + ' curb', date + ' · ' + start + '–' + end + ' America/New_York',
+      'Move before ' + start + ' ET.',
+      'Sign checked ' + checked + '. Recheck temporary signs and arrows before parking.'
+    ].join('\n') + '\n';
+    return {
+      state: 'posted', title, reason: `${date}, ${start}–${end} ET · ${side} curb`,
+      calendar: past ? null : makeCalendar(input, begins, ends),
+      text: past ? null : text
+    };
+  }
+
+  const escapeCalendar = value => value.replaceAll('\\', '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/([;,])/g, '\\$1');
+  function foldCalendar(line) {
+    const encoder = new TextEncoder();
+    let output = '';
+    let length = 0;
+    for (const char of line) {
+      const bytes = encoder.encode(char).length;
+      if (length + bytes > 75) {
+        output += '\r\n ';
+        length = 1;
+      }
+      output += char;
+      length += bytes;
+    }
+    return output;
+  }
+
+  function makeCalendar({ block, side, checked, sample }, begins, ends) {
+    let hash = 2166136261;
+    for (const char of JSON.stringify([block, side, begins, ends, sample])) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
+    const label = sample ? 'Sample street sweeping reminder' : 'Move your car for street sweeping';
+    return [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pittsburgh Sweep Check//EN',
+      'BEGIN:VEVENT', `UID:${iso(begins)}-${hash >>> 0}@pgh-sweep-check.local`,
+      `DTSTAMP:${checked.replaceAll('-', '')}T000000Z`, `DTSTART:${iso(begins)}`, `DTEND:${iso(ends)}`,
+      `SUMMARY:${label}`, `LOCATION:${escapeCalendar(`${block}, ${side} curb`)}`,
+      `DESCRIPTION:${escapeCalendar(`Sign checked ${checked}. Times display in the calendar’s local time zone. Check current temporary signs.`)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT30M', `DESCRIPTION:${label}`,
+      'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''
+    ].map(foldCalendar).join('\r\n');
+  }
+</script>
+<script id="sweep-ui">
+  const byId = id => document.getElementById(id);
+  const fields = ['block', 'side', 'date', 'start', 'end', 'checked', 'rule', 'holiday', 'temporary'];
+  const form = byId('check');
+  let sample = false;
+  let output;
+  function showCityRoutes() {
+    const from = validDay(byId('date').value) ? byId('date').value : eastern.format(new Date()).slice(0, 10);
+    const rows = cityRoutes.map(({ curb, code }) => {
+      const line = document.createElement('li');
+      line.textContent = `${curb} · ${code} · ${nextRouteDate(code, from) ?? 'Unknown date'}`;
+      return line;
+    });
+    byId('city-routes').replaceChildren(...rows);
+  }
+  function show() {
+    const input = Object.fromEntries(fields.map(id => [id, byId(id).value]));
+    const now = new Date();
+    const result = checkSweep({ ...input, sample }, eastern.format(now).slice(0, 10), now);
+    byId('panel').dataset.state = result.state;
+    byId('decision').textContent = result.title;
+    byId('reason').textContent = result.reason;
+    const context = sample ? 'Fictional block and sign' : input.block && 'Driver-entered sign · ' + input.block;
+    const checked = validDay(input.checked) ? `Sign checked ${input.checked}` : '';
+    byId('evidence').textContent = [context, checked].filter(Boolean).join(' · ');
+    output = result;
+    byId('exports').hidden = !result.calendar;
+    showCityRoutes();
+  }
+  form.addEventListener('submit', event => { event.preventDefault(); show(); });
+  form.addEventListener('input', () => {
+    output = null;
+    byId('exports').hidden = true;
+    byId('panel').dataset.state = '';
+    byId('decision').textContent = 'Ready to check';
+    byId('reason').textContent = 'Check this date to apply the edited rule.';
+    byId('evidence').textContent = '';
+    showCityRoutes();
+  });
+  function loadFictionalCurb() {
+    const example = fictionalSigns[byId('side').value];
+    for (const id of ['date', 'start', 'end']) byId(id).value = example?.[id] ?? '';
+    byId('rule').value = example ? 'posted' : 'unknown';
+    show();
+  }
+  byId('side').addEventListener('change', () => { if (sample) loadFictionalCurb(); });
+  byId('sample').addEventListener('click', () => {
+    byId('sample-note').hidden = sample;
+    if (sample) {
+      form.reset();
+      sample = false;
+      byId('sample').textContent = 'Try a sample block';
+      form.dispatchEvent(new Event('input'));
+      return;
+    }
+    const example = {
+      block: 'Example Way between Fixture Lane and Demo Court', side: 'North',
+      checked: '2026-09-04', holiday: 'ordinary', temporary: 'clear'
+    };
+    for (const [id, value] of Object.entries(example)) byId(id).value = value;
+    sample = true;
+    byId('sample').textContent = 'Clear sample block';
+    loadFictionalCurb();
+  });
+  function download(content, type, extension) {
+    if (!content) return;
+    const url = URL.createObjectURL(new Blob([content], { type: type + ';charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = (sample ? 'pgh-sweep-sample' : 'pgh-sweep-reminder') + extension;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  byId('calendar').addEventListener('click', () => download(output?.calendar, 'text/calendar', '.ics'));
+  byId('plain').addEventListener('click', () => download(output?.text, 'text/plain', '.txt'));
+  showCityRoutes();
+</script>
+</html>
