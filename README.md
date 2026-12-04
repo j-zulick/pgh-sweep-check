@@ -10,7 +10,9 @@ A driver can check one curb for one date using the exact sweeping sign and expor
 
 For a real block, confirm the correct curb and sign arrows first. City policy sets April 1 through November 30 and cancels signed sweeping on an observed holiday. The pilot asks the driver to confirm holiday observance for the chosen date. It uses a 30-day cutoff between a sign check and the date under review. That cutoff is a pilot rule. A no-sweeping result describes the sweeping window only.
 
-The separate Hamilton Avenue panel uses a City centerline snapshot to show estimated sweep dates. Rosedale Street to Mulford Street points east-southeast. The north curb is left, route `2SW10A-4M`. The south curb is right, route `2SW10B-4T`. Route dates have no posted hours and cannot generate a reminder. No curb sign was checked on this block.
+The separate Hamilton Avenue panel uses a City centerline snapshot to show estimated sweep dates. Rosedale Street to Mulford Street points east-southeast. The north curb is left, route `2SW10A-4M`. The south curb is right, route `2SW10B-4T`. Route dates have no posted hours and cannot generate a reminder by themselves. No curb sign was checked on this block.
+
+To check a sign on this block, choose **Hamilton Ave, Rosedale St to Mulford St** as the evidence source. The page reads the saved City snapshot embedded in the HTML (observed December 4, 2026) before it uses a route. It checks the layer and service, the seven required fields and their types, exactly one complete segment, `carteid` 17398 and its streets, both route codes and the line direction that puts north on the left. Any failed check shows **City evidence unavailable**, infers no rule and offers no export. A posted sign date that disagrees with the curb's City route holds as a conflict. A matching sign still goes through the sign-date, season, holiday, temporary-sign and Eastern-time checks. Both download buttons rerun the check when clicked, so a hold or an edited field after an earlier result produces no file.
 
 ## Verify
 
