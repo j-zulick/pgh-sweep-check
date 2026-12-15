@@ -15,5 +15,10 @@ Each case is a list of edits to the page's embedded `city-snapshot` JSON plus a 
 - R6 Route dates: the next in-season (Apr 1–Nov 30) date on or after the start that is the Nth given weekday of its month; unsupported code → null.
 
 ## Scoring
-Per case compare state, evidence, route, export (true when both calendar and text exist), and for `next` the date. A case matches only if every field matches. Held-out cases rd-21..rd-24 were written last and not used while building.
-Negative controls: four arms that each remove one product check by editing the engine text (direction, route agreement, identity, feature count). Each arm must miss at least one case (replay exit 1). An arm whose edit does not apply exits 2.
+Per case compare state, evidence, route, export (true when both calendar and text exist), and for `next` the date (null when the code is unsupported). A case matches only if every field matches. rd-21..rd-24 were marked held-out, but they are in the same commit and the same make_cases.mjs as rd-01..rd-20, so they are not separately frozen.
+Negative controls: five arms that each remove one product check by editing the engine text (direction, route agreement, identity, feature count, week of month). Each arm must miss at least one case (replay exit 1). An arm whose edit does not apply exits 2.
+
+## r2 additions (review r1 of 54df0dd, CHANGES)
+- rd-03 correction: its note says "5th Monday is not week 4", but 2027-05-31 is 42 days after the 2027-04-19 sign check, so the 30-day sign age (R5) holds it whatever R4 says. Its key value stays right; its case file is kept byte-identical. rd-25..rd-28 are the R4 week cases: a right-weekday, wrong-week posted sign within 30 days must hold with no export. rd-30 is the matching sign-age case with a route day that agrees.
+- rd-25..rd-46 were written after the r1 review from its list of surviving mutants. They are not held-out.
+- Week of month is ceil(day / 7): 2027-05-03 week 1, 2027-05-11 week 2, 2027-05-17 week 3, 2027-04-22 and 2027-05-24 week 4, 2027-04-29 week 5.

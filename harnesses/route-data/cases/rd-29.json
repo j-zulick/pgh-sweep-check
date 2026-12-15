@@ -1,0 +1,22 @@
+{
+  "id": "rd-29",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/attributes/sweep_left",
+      "2SW10A-4R"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-22",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r2: 4th Thursday matches a 4R route"
+}

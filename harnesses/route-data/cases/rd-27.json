@@ -1,0 +1,16 @@
+{
+  "id": "rd-27",
+  "kind": "check",
+  "edits": [],
+  "input": {
+    "side": "South",
+    "date": "2027-05-11",
+    "start": "12:00",
+    "end": "14:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r2: 2nd Tuesday within 30 days is not week 4"
+}

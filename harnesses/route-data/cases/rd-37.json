@@ -1,0 +1,22 @@
+{
+  "id": "rd-37",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/source/layerId",
+      1
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r2: another layer"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "rd-32",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/source/expectedFeatures",
+      2
+    ],
+    [
+      "push",
+      "/features",
+      {
+        "attributes": {
+          "OBJECTID_1": 40,
+          "carteid": "17398",
+          "streetname": "HAMILTON AVE",
+          "fromstreet": "ROSEDALE ST",
+          "tostreet": "MULFORD ST",
+          "sweep_left": "2SW10A-4M",
+          "sweep_right": "2SW10B-4T"
+        },
+        "geometry": {
+          "paths": [
+            [
+              [
+                -79.886016321389,
+                40.4520069138265
+              ],
+              [
+                -79.8856045174931,
+                40.4519138733592
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r2: two features, expected count 2"
+}
