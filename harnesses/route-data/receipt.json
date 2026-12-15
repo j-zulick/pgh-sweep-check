@@ -1,21 +1,21 @@
 {
   "work_id": "HB-59-route-data-20261215-v1",
   "product": "pgh-sweep-check",
-  "commit": "4a4d3900975ac23f0e2324fc2cf577703f332914",
-  "started_utc": "2026-12-15T22:22:35.485Z",
-  "ended_utc": "2026-12-15T22:22:35.495Z",
+  "commit": "97d01140b2c4776479c63b45c8f766dca30d3127",
+  "started_utc": "2026-12-15T22:30:26.704Z",
+  "ended_utc": "2026-12-15T22:30:26.716Z",
   "host": "vm",
   "node": "v22.23.5",
   "cost": 0,
   "network": false,
   "today": "2027-04-20",
   "now": "2027-04-20T12:00:00Z",
-  "answer_key_sha256": "877a02c31b08316ecf7c70d50c2393c3b37ef50f94d002cd484aea831f776767",
-  "cases_sha256": "abde6e2ba329bda70eb22156b2ccb19fc081dd6c2a2f81d94f0f86ccd2324947",
+  "answer_key_sha256": "8910a6948eedf2d255888d9f6ee357f81d78f8538252c0b9498b325735fc7e76",
+  "cases_sha256": "5727ad388306127574c80df2093a27fc44c38bf8ed7f3da8781d699b938ea571",
   "engine_sha256": "e3476bf1c5f6cb2db5ae0e6958c8cad2ea7741074d72bd9755b5afe7f7c494c5",
   "counts": {
-    "total": 46,
-    "match": 46,
+    "total": 63,
+    "match": 63,
     "miss": 0
   },
   "results": {
@@ -421,6 +421,156 @@
     "rd-46": {
       "got": {
         "date": null
+      },
+      "ok": true
+    },
+    "rd-47": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-4W",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-48": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-3W",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-49": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-4W",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-50": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-2F",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-51": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-1F",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-52": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-3F",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-53": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-2F",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-54": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-55": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-56": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-57": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-58": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-59": {
+      "got": {
+        "date": "2027-04-26"
+      },
+      "ok": true
+    },
+    "rd-60": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-3T",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-61": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-3T",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-62": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-4M",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-63": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-4M",
+        "export": false
       },
       "ok": true
     }
