@@ -1,21 +1,21 @@
 {
   "work_id": "HB-59-route-data-20261215-v1",
   "product": "pgh-sweep-check",
-  "commit": "4d5d11d6d4c8bbf2257c53ef0197c22217e2ee17",
-  "started_utc": "2026-12-15T14:05:44.621Z",
-  "ended_utc": "2026-12-15T14:05:44.630Z",
+  "commit": "4a4d3900975ac23f0e2324fc2cf577703f332914",
+  "started_utc": "2026-12-15T22:22:35.485Z",
+  "ended_utc": "2026-12-15T22:22:35.495Z",
   "host": "vm",
   "node": "v22.23.5",
   "cost": 0,
   "network": false,
   "today": "2027-04-20",
   "now": "2027-04-20T12:00:00Z",
-  "answer_key_sha256": "086c5edeb17eaccf945a8910ab5ed0a24f651d92d3afd29eb42b299c44feebc2",
-  "cases_sha256": "f9f84cd943cdd83b152883f7f6da50aea3dbda06bb4558243e99e724863f1276",
+  "answer_key_sha256": "877a02c31b08316ecf7c70d50c2393c3b37ef50f94d002cd484aea831f776767",
+  "cases_sha256": "abde6e2ba329bda70eb22156b2ccb19fc081dd6c2a2f81d94f0f86ccd2324947",
   "engine_sha256": "e3476bf1c5f6cb2db5ae0e6958c8cad2ea7741074d72bd9755b5afe7f7c494c5",
   "counts": {
-    "total": 24,
-    "match": 24,
+    "total": 46,
+    "match": 46,
     "miss": 0
   },
   "results": {
@@ -226,6 +226,201 @@
     "rd-24": {
       "got": {
         "date": "2027-04-02"
+      },
+      "ok": true
+    },
+    "rd-25": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-4M",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-26": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-4M",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-27": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10B-4T",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-28": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-4R",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-29": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-4R",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-30": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-4M",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-31": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-32": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-33": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-34": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-35": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-36": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-37": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-38": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-39": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-40": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-41": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-42": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-43": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-44": {
+      "got": {
+        "state": "hold",
+        "evidence": "unavailable",
+        "route": null,
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-45": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10-4M",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-46": {
+      "got": {
+        "date": null
       },
       "ok": true
     }
