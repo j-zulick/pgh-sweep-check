@@ -22,8 +22,14 @@ export const ARMS = {
   'no-route-agreement': ["if (input.rule === 'posted' && validDay(input.date) && !routeMatches(route, input.date))", 'if (false)'],
   'no-identity': ['if (attributes[name].trim() !== expected) return', 'if (false) return'],
   'no-expected-count': ['!Number.isInteger(source.expectedFeatures) ||\n        features.length !== source.expectedFeatures ||', 'false &&\n        features.length !== source.expectedFeatures ||'],
+  'no-week-of-month': [' && Math.ceil(Number(date.slice(8)) / 7) === route.week', ''],
 };
-const CODE_PATHS = ['pgh-sweep-check.html', 'harnesses/route-data/replay.mjs', 'harnesses/route-data/cases', 'harnesses/route-data/answer-key.json', 'harnesses/route-data/cases.sha256'];
+// Everything the receipt vouches for: engine, harness code, rules, frozen inputs, tests and the CI gate.
+const CODE_PATHS = [
+  'pgh-sweep-check.html', 'harnesses/route-data/replay.mjs', 'harnesses/route-data/cases', 'harnesses/route-data/answer-key.json',
+  'harnesses/route-data/cases.sha256', 'harnesses/route-data/key.sha256', 'harnesses/route-data/CRITERIA.md',
+  'harnesses/route-data/make_cases.mjs', 'harnesses/route-data/test', '.github/workflows/harness-replay.yml',
+];
 
 export function loadEngine(arm) {
   const html = readFileSync(join(repo, 'pgh-sweep-check.html'), 'utf8');
@@ -94,6 +100,13 @@ function checkReceipt() {
   if (r.cost !== 0) errs.push('cost must be 0');
   try { git(['merge-base', '--is-ancestor', r.commit, 'HEAD']); } catch { errs.push(`commit ${r.commit} not an ancestor of HEAD`); }
   try { if (git(['diff', '--name-only', r.commit, 'HEAD', '--', ...CODE_PATHS])) errs.push('engine or cases changed since receipt commit'); } catch { errs.push('git diff failed'); }
+  // Uncommitted or untracked changes in the working tree count too, not only commits.
+  try {
+    const dirty = execFileSync('git', ['status', '--porcelain', '--', ...CODE_PATHS], { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean);
+    if (dirty.length) errs.push('uncommitted changes: ' + dirty.map((l) => l.slice(3)).join(', '));
+  } catch { errs.push('git status failed'); }
+  const bad = checkHashes();
+  if (bad.length) errs.push('frozen inputs changed: ' + bad.join(', '));
   const key = JSON.parse(readFileSync(join(here, 'answer-key.json'), 'utf8'));
   if (r.answer_key_sha256 !== sha(join(here, 'answer-key.json'))) errs.push('answer key hash');
   if (r.cases_sha256 !== sha(join(here, 'cases.sha256'))) errs.push('cases hash');
