@@ -3,7 +3,7 @@
 Replays frozen edits of the saved City snapshot through the page's own `readCitySnapshot`, `checkCityCurb` and `nextRouteDate`, offline.
 
     node harnesses/route-data/replay.mjs --no-receipt
-    node harnesses/route-data/replay.mjs --arm no-direction --no-receipt   # must exit 1
+    node harnesses/route-data/replay.mjs --arm no-direction --no-receipt   # must exit 1 (also no-route-agreement, no-identity, no-expected-count)
     node --test harnesses/route-data/test/route-data.test.mjs
 
 Rules: CRITERIA.md. Receipt: receipt.json (checked with `--check-receipt`).
