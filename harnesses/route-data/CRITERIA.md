@@ -16,9 +16,17 @@ Each case is a list of edits to the page's embedded `city-snapshot` JSON plus a 
 
 ## Scoring
 Per case compare state, evidence, route, export (true when both calendar and text exist), and for `next` the date (null when the code is unsupported). A case matches only if every field matches. rd-21..rd-24 were marked held-out, but they are in the same commit and the same make_cases.mjs as rd-01..rd-20, so they are not separately frozen.
-Negative controls: five arms that each remove one product check by editing the engine text (direction, route agreement, identity, feature count, week of month). Each arm must miss at least one case (replay exit 1). An arm whose edit does not apply exits 2.
+Negative controls: five arms that each remove one product check by editing the engine text (direction, route agreement, identity, feature count, week of month), and three r3 arms that each weaken one check the way the r2 review's surviving mutants did (week as floor(day / 7) + 1, direction allowing a westward line, identity as a prefix match). Each arm must miss at least one case (replay exit 1). An arm whose edit does not apply exits 2.
 
 ## r2 additions (review r1 of 54df0dd, CHANGES)
 - rd-03 correction: its note says "5th Monday is not week 4", but 2027-05-31 is 42 days after the 2027-04-19 sign check, so the 30-day sign age (R5) holds it whatever R4 says. Its key value stays right; its case file is kept byte-identical. rd-25..rd-28 are the R4 week cases: a right-weekday, wrong-week posted sign within 30 days must hold with no export. rd-30 is the matching sign-age case with a route day that agrees.
 - rd-25..rd-46 were written after the r1 review from its list of surviving mutants. They are not held-out.
 - Week of month is ceil(day / 7): 2027-05-03 week 1, 2027-05-11 week 2, 2027-05-17 week 3, 2027-04-22 and 2027-05-24 week 4, 2027-04-29 week 5.
+
+## r3 additions (review r2 of 5d4758f, CHANGES)
+- rd-47..rd-63 were written after the r2 review from its surviving mutants. They are not held-out.
+- Week boundaries: ceil(day / 7) and floor(day / 7) + 1 differ only on days 7, 14, 21 and 28. Reachable weekdays inside the 30-day window from the 2027-04-19 check: 2027-04-21 Wed (week 3), 2027-04-28 Wed (week 4), 2027-05-07 Fri (week 1), 2027-05-14 Fri (week 2). Each gets a wrong-week hold and a right-week export (rd-47..rd-53; 2027-04-28 has no wrong-week partner that the floor rule would accept, since it would need a week-5 code). Days 8 and 15 in the window are Saturdays (no weekday code); days 22 and 29 are rd-29 and rd-28.
+- Direction (R1): a line drawn mostly westward (the base path reversed, rd-54) is unavailable.
+- Identity (R1): the values must equal the expected ones after trimming; a value that only adds text before or after (rd-55..rd-58) is unavailable.
+- R6: a start date that is itself a route day returns that date (rd-59).
+- R5 sign path (README: "A real reminder requires an upcoming, resolved window"; temporary restriction posted holds): a window that starts exactly at now (08:00 ET = 12:00Z on 2027-04-20) is not upcoming, so no export (rd-60); one hour later exports (rd-61); temporary signs unchecked give no export (rd-62); temporary restriction posted holds (rd-63). rd-60 and rd-62 score only evidence, route and export, because the docs do not name the state for those two.

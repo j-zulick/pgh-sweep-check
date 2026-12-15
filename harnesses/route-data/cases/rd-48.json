@@ -1,0 +1,22 @@
+{
+  "id": "rd-48",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/attributes/sweep_left",
+      "2SW10A-3W"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-21",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r3: day 21 Wednesday is week 3"
+}

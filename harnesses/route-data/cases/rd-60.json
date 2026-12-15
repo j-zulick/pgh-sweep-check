@@ -1,0 +1,22 @@
+{
+  "id": "rd-60",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/attributes/sweep_left",
+      "2SW10A-3T"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-20",
+    "start": "08:00",
+    "end": "10:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r3: window starts exactly now (08:00 ET = 12:00Z), not upcoming"
+}

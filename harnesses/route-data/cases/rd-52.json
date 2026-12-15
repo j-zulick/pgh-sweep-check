@@ -1,0 +1,22 @@
+{
+  "id": "rd-52",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/attributes/sweep_left",
+      "2SW10A-3F"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-05-14",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r3: day 14 Friday is week 2, not 3"
+}

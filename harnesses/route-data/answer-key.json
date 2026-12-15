@@ -47,6 +47,23 @@
     "rd-43": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
     "rd-44": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
     "rd-45": { "state": "posted", "evidence": "verified", "route": "2SW10-4M", "export": true },
-    "rd-46": { "date": null }
+    "rd-46": { "date": null },
+    "rd-47": { "state": "hold", "evidence": "verified", "route": "2SW10A-4W", "export": false },
+    "rd-48": { "state": "posted", "evidence": "verified", "route": "2SW10A-3W", "export": true },
+    "rd-49": { "state": "posted", "evidence": "verified", "route": "2SW10A-4W", "export": true },
+    "rd-50": { "state": "hold", "evidence": "verified", "route": "2SW10A-2F", "export": false },
+    "rd-51": { "state": "posted", "evidence": "verified", "route": "2SW10A-1F", "export": true },
+    "rd-52": { "state": "hold", "evidence": "verified", "route": "2SW10A-3F", "export": false },
+    "rd-53": { "state": "posted", "evidence": "verified", "route": "2SW10A-2F", "export": true },
+    "rd-54": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-55": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-56": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-57": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-58": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-59": { "date": "2027-04-26" },
+    "rd-60": { "evidence": "verified", "route": "2SW10A-3T", "export": false },
+    "rd-61": { "state": "posted", "evidence": "verified", "route": "2SW10A-3T", "export": true },
+    "rd-62": { "evidence": "verified", "route": "2SW10A-4M", "export": false },
+    "rd-63": { "state": "hold", "evidence": "verified", "route": "2SW10A-4M", "export": false }
   }
 }

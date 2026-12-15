@@ -53,5 +53,23 @@ const cases = {
   'rd-44': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-5M']], input: N, note: 'r2: week 5 route code unsupported' },
   'rd-45': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10-4M']], input: N, note: 'r2: route code without a letter is supported' },
   'rd-46': { kind: 'next', code: '2SW10A-5M', from: '2027-04-01', note: 'r2: unsupported code has no next date' },
+  // r3 (added after the r2 review; not held-out). Days 7, 14, 21 and 28 are where ceil(day / 7) and floor(day / 7) + 1 differ.
+  'rd-47': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-4W']], input: sign('North', '2027-04-21', '09:00', '11:00'), note: 'r3: day 21 Wednesday is week 3, not 4' },
+  'rd-48': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3W']], input: sign('North', '2027-04-21', '09:00', '11:00'), note: 'r3: day 21 Wednesday is week 3' },
+  'rd-49': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-4W']], input: sign('North', '2027-04-28', '09:00', '11:00'), note: 'r3: day 28 Wednesday is week 4' },
+  'rd-50': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-2F']], input: sign('North', '2027-05-07', '09:00', '11:00'), note: 'r3: day 7 Friday is week 1, not 2' },
+  'rd-51': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-1F']], input: sign('North', '2027-05-07', '09:00', '11:00'), note: 'r3: day 7 Friday is week 1' },
+  'rd-52': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3F']], input: sign('North', '2027-05-14', '09:00', '11:00'), note: 'r3: day 14 Friday is week 2, not 3' },
+  'rd-53': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-2F']], input: sign('North', '2027-05-14', '09:00', '11:00'), note: 'r3: day 14 Friday is week 2' },
+  'rd-54': { kind: 'check', edits: [['set', `${G}/0`, [[-79.8856045174931, 40.4519138733592], [-79.8856574623993, 40.4519257654896], [-79.886016321389, 40.4520069138265]]]], input: N, note: 'r3: line reversed (drawn westward)' },
+  'rd-55': { kind: 'check', edits: [['set', `${A}/carteid`, '173980']], input: N, note: 'r3: carteid with extra trailing digit' },
+  'rd-56': { kind: 'check', edits: [['set', `${A}/streetname`, 'HAMILTON AVENUE']], input: N, note: 'r3: streetname extended' },
+  'rd-57': { kind: 'check', edits: [['set', `${A}/tostreet`, 'MULFORD ST EXT']], input: N, note: 'r3: tostreet extended' },
+  'rd-58': { kind: 'check', edits: [['set', `${A}/fromstreet`, 'OLD ROSEDALE ST']], input: N, note: 'r3: fromstreet with a prefix' },
+  'rd-59': { kind: 'next', code: '2SW10A-4M', from: '2027-04-26', note: 'r3: start date is itself a route day' },
+  'rd-60': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3T']], input: sign('North', '2027-04-20', '08:00', '10:00'), note: 'r3: window starts exactly now (08:00 ET = 12:00Z), not upcoming' },
+  'rd-61': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3T']], input: sign('North', '2027-04-20', '09:00', '11:00'), note: 'r3: window starts one hour after now' },
+  'rd-62': { kind: 'check', edits: [], input: sign('North', '2027-04-26', '09:00', '11:00', { temporary: 'unknown' }), note: 'r3: temporary signs not checked' },
+  'rd-63': { kind: 'check', edits: [], input: sign('North', '2027-04-26', '09:00', '11:00', { temporary: 'posted' }), note: 'r3: temporary restriction posted' },
 };
 for (const [id, c] of Object.entries(cases)) writeFileSync(new URL(`./cases/${id}.json`, import.meta.url), JSON.stringify({ id, ...c }, null, 2) + '\n');
