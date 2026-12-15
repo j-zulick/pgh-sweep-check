@@ -22,7 +22,7 @@ jobs:
         run: node harnesses/route-data/replay.mjs --no-receipt
       - name: Negative-control arms must fail
         run: |
-          for arm in no-direction no-route-agreement no-identity no-expected-count no-week-of-month; do
+          for arm in no-direction no-route-agreement no-identity no-expected-count no-week-of-month week-off-by-one direction-either-way identity-prefix; do
             set +e; node harnesses/route-data/replay.mjs --arm "$arm" --no-receipt; code=$?; set -e
             if [ "$code" -ne 1 ]; then echo "arm $arm exit $code (want 1)"; exit 1; fi
           done

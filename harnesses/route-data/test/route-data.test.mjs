@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARMS, applyEdits, loadEngine, runCase } from '../replay.mjs';
 
@@ -22,17 +24,27 @@ test('the week-of-month arm (r1 B1 mutant) misses the r2 week cases', () => {
   assert.equal(r.status, 1);
   for (const id of ['rd-25', 'rd-26', 'rd-27', 'rd-28']) assert.match(r.stdout, new RegExp(`MISS ${id} `));
 });
-test('--check-receipt fails on an uncommitted case edit', () => {
-  const p = new URL('../cases/rd-12.json', import.meta.url);
-  const original = readFileSync(p);
+test('--check-receipt fails on an uncommitted case edit (in a temporary clone)', () => {
+  const repo = fileURLToPath(new URL('../../..', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'hb59-'));
   try {
-    writeFileSync(p, original.toString().replace('40.451', '40.452'));
-    const r = spawnSync(process.execPath, [replay, '--check-receipt'], { encoding: 'utf8' });
+    execFileSync('git', ['clone', '-q', '--no-hardlinks', repo, dir]);
+    const p = join(dir, 'harnesses/route-data/cases/rd-12.json');
+    writeFileSync(p, readFileSync(p, 'utf8').replace('40.451', '40.452'));
+    const r = spawnSync(process.execPath, [join(dir, 'harnesses/route-data/replay.mjs'), '--check-receipt'], { encoding: 'utf8' });
     assert.equal(r.status, 1);
     assert.match(r.stderr, /uncommitted changes: .*rd-12\.json/);
     assert.match(r.stderr, /frozen inputs changed: cases\/rd-12\.json/);
   } finally {
-    writeFileSync(p, original);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('the r3 arms miss the r3 cases they target', () => {
+  const want = { 'week-off-by-one': ['rd-47', 'rd-48', 'rd-49', 'rd-50', 'rd-51', 'rd-52', 'rd-53'], 'direction-either-way': ['rd-54'], 'identity-prefix': ['rd-55', 'rd-56', 'rd-57'] };
+  for (const [arm, ids] of Object.entries(want)) {
+    const r = run('--arm', arm);
+    assert.equal(r.status, 1, arm);
+    for (const id of ids) assert.match(r.stdout, new RegExp(`MISS ${id} `), `${arm} ${id}`);
   }
 });
 test('an arm whose edit no longer applies exits 2, not a silent pass', () => {

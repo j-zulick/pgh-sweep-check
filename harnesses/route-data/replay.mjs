@@ -23,6 +23,10 @@ export const ARMS = {
   'no-identity': ['if (attributes[name].trim() !== expected) return', 'if (false) return'],
   'no-expected-count': ['!Number.isInteger(source.expectedFeatures) ||\n        features.length !== source.expectedFeatures ||', 'false &&\n        features.length !== source.expectedFeatures ||'],
   'no-week-of-month': [' && Math.ceil(Number(date.slice(8)) / 7) === route.week', ''],
+  // r3 arms: weaken one check the way the r2 review's surviving mutants did.
+  'week-off-by-one': ['Math.ceil(Number(date.slice(8)) / 7)', '(Math.floor(Number(date.slice(8)) / 7) + 1)'],
+  'direction-either-way': ['if (!(x1 - x0 > Math.abs(y1 - y0))) return', 'if (!(Math.abs(x1 - x0) > Math.abs(y1 - y0))) return'],
+  'identity-prefix': ['if (attributes[name].trim() !== expected) return', 'if (!attributes[name].trim().startsWith(expected)) return'],
 };
 // Everything the receipt vouches for: engine, harness code, rules, frozen inputs, tests and the CI gate.
 const CODE_PATHS = [
