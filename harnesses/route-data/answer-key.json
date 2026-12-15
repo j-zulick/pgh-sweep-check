@@ -1,0 +1,30 @@
+{
+  "work_id": "HB-59-route-data-20261215-v1",
+  "fields": ["state", "evidence", "route", "export", "date"],
+  "cases": {
+    "rd-01": { "state": "posted", "evidence": "verified", "route": "2SW10A-4M", "export": true },
+    "rd-02": { "state": "posted", "evidence": "verified", "route": "2SW10B-4T", "export": true },
+    "rd-03": { "state": "hold", "evidence": "verified", "route": "2SW10A-4M", "export": false },
+    "rd-04": { "state": "hold", "evidence": "verified", "route": "2SW10A-4M", "export": false },
+    "rd-05": { "state": "hold", "evidence": "verified", "route": null, "export": false },
+    "rd-06": { "state": "posted", "evidence": "verified", "route": "2SW10A-4M", "export": true },
+    "rd-07": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-08": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-09": { "state": "posted", "evidence": "verified", "route": "2SW10A-4M", "export": true },
+    "rd-10": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-11": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-12": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-13": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-14": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-15": { "state": "posted", "evidence": "verified", "route": "2SW10A-4M", "export": true },
+    "rd-16": { "state": "inactive", "evidence": "verified", "route": "2SW10A-4M", "export": false },
+    "rd-17": { "state": "inactive", "evidence": "verified", "route": "2SW10A-4M", "export": false },
+    "rd-18": { "state": "hold", "evidence": "verified", "route": "2SW10B-4T", "export": false },
+    "rd-19": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-20": { "date": "2028-04-24" },
+    "rd-21": { "state": "posted", "evidence": "verified", "route": "2SW10A-4M", "export": true },
+    "rd-22": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-23": { "state": "hold", "evidence": "unavailable", "route": null, "export": false },
+    "rd-24": { "date": "2027-04-02" }
+  }
+}

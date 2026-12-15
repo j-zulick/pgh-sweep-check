@@ -1,0 +1,22 @@
+{
+  "id": "rd-08",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/attributes/sweep_left",
+      "2sw10a-4m"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "lower-case route code unsupported"
+}

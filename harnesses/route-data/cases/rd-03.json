@@ -1,0 +1,16 @@
+{
+  "id": "rd-03",
+  "kind": "check",
+  "edits": [],
+  "input": {
+    "side": "North",
+    "date": "2027-05-31",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "5th Monday is not week 4"
+}

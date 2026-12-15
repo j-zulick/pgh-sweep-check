@@ -1,0 +1,31 @@
+{
+  "id": "rd-10",
+  "kind": "check",
+  "edits": [
+    [
+      "push",
+      "/features/0/geometry/paths",
+      [
+        [
+          -79.8856045174931,
+          40.4519138733592
+        ],
+        [
+          -79.885,
+          40.4519
+        ]
+      ]
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "two paths"
+}

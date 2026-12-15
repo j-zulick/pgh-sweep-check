@@ -1,0 +1,16 @@
+{
+  "id": "rd-05",
+  "kind": "check",
+  "edits": [],
+  "input": {
+    "side": "East",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "side not mapped by the snapshot"
+}

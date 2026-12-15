@@ -1,0 +1,25 @@
+{
+  "id": "rd-11",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/geometry/paths/0/0",
+      [
+        "-79.886016321389",
+        "40.4520069138265"
+      ]
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "string coordinates"
+}
