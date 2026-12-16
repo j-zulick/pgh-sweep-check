@@ -1,21 +1,21 @@
 {
   "work_id": "HB-59-route-data-20261215-v1",
   "product": "pgh-sweep-check",
-  "commit": "97d01140b2c4776479c63b45c8f766dca30d3127",
-  "started_utc": "2026-12-15T22:30:26.704Z",
-  "ended_utc": "2026-12-15T22:30:26.716Z",
+  "commit": "75e3a08a31f3a0853a7ea87212e65baa9bd009ac",
+  "started_utc": "2026-12-16T04:51:46.131Z",
+  "ended_utc": "2026-12-16T04:51:46.142Z",
   "host": "vm",
   "node": "v22.23.5",
   "cost": 0,
   "network": false,
   "today": "2027-04-20",
   "now": "2027-04-20T12:00:00Z",
-  "answer_key_sha256": "8910a6948eedf2d255888d9f6ee357f81d78f8538252c0b9498b325735fc7e76",
-  "cases_sha256": "5727ad388306127574c80df2093a27fc44c38bf8ed7f3da8781d699b938ea571",
+  "answer_key_sha256": "5e94205372d3c1f885d7a5f02ed7507837847bf10e4c4134b5b7ecea468d00d6",
+  "cases_sha256": "7f26a88fe5fe0769e5386f5825dcee6aba40195ba0df62fa874c81934ccb2a34",
   "engine_sha256": "e3476bf1c5f6cb2db5ae0e6958c8cad2ea7741074d72bd9755b5afe7f7c494c5",
   "counts": {
-    "total": 63,
-    "match": 63,
+    "total": 66,
+    "match": 66,
     "miss": 0
   },
   "results": {
@@ -570,6 +570,33 @@
         "state": "hold",
         "evidence": "verified",
         "route": "2SW10A-4M",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-64": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-3R",
+        "export": false
+      },
+      "ok": true
+    },
+    "rd-65": {
+      "got": {
+        "state": "posted",
+        "evidence": "verified",
+        "route": "2SW10A-3W",
+        "export": true
+      },
+      "ok": true
+    },
+    "rd-66": {
+      "got": {
+        "state": "hold",
+        "evidence": "verified",
+        "route": "2SW10A-3F",
         "export": false
       },
       "ok": true
