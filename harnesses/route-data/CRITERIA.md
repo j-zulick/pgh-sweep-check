@@ -16,7 +16,7 @@ Each case is a list of edits to the page's embedded `city-snapshot` JSON plus a 
 
 ## Scoring
 Per case compare state, evidence, route, export (true when both calendar and text exist), and for `next` the date (null when the code is unsupported). A case matches only if every field matches. rd-21..rd-24 were marked held-out, but they are in the same commit and the same make_cases.mjs as rd-01..rd-20, so they are not separately frozen.
-Negative controls: five arms that each remove one product check by editing the engine text (direction, route agreement, identity, feature count, week of month), and three r3 arms that each weaken one check the way the r2 review's surviving mutants did (week as floor(day / 7) + 1, direction allowing a westward line, identity as a prefix match). Each arm must miss at least one case (replay exit 1). An arm whose edit does not apply exits 2.
+Negative controls: five arms that each remove one product check by editing the engine text (direction, route agreement, identity, feature count, week of month), and three r3 arms that each weaken one check the way the r2 review's surviving mutants did (week as floor(day / 7) + 1, direction allowing a westward line, identity as a prefix match), and one r4 arm that moves the sign-age cutoff from 30 to 31 days. Each arm must miss at least one case (replay exit 1). An arm whose edit does not apply exits 2.
 
 ## r2 additions (review r1 of 54df0dd, CHANGES)
 - rd-03 correction: its note says "5th Monday is not week 4", but 2027-05-31 is 42 days after the 2027-04-19 sign check, so the 30-day sign age (R5) holds it whatever R4 says. Its key value stays right; its case file is kept byte-identical. rd-25..rd-28 are the R4 week cases: a right-weekday, wrong-week posted sign within 30 days must hold with no export. rd-30 is the matching sign-age case with a route day that agrees.
@@ -30,3 +30,9 @@ Negative controls: five arms that each remove one product check by editing the e
 - Identity (R1): the values must equal the expected ones after trimming; a value that only adds text before or after (rd-55..rd-58) is unavailable.
 - R6: a start date that is itself a route day returns that date (rd-59).
 - R5 sign path (README: "A real reminder requires an upcoming, resolved window"; temporary restriction posted holds): a window that starts exactly at now (08:00 ET = 12:00Z on 2027-04-20) is not upcoming, so no export (rd-60); one hour later exports (rd-61); temporary signs unchecked give no export (rd-62); temporary restriction posted holds (rd-63). rd-60 and rd-62 score only evidence, route and export, because the docs do not name the state for those two.
+
+## r4 additions (review r3 of 7879eed, CHANGES)
+- rd-64..rd-66 were written after the r3 review. They are not held-out.
+- Sign age (R5; README: "a 30-day cutoff between a sign check and the date under review"): age = date minus sign-check date in whole days. 30 days or fewer is current; 31 or more holds with the route reported and no export. This harness reads the README cutoff as inclusive of day 30, the same reading as "within 30 days" in the r2 section above. If the owner rules day 30 stale, only rd-65 changes.
+- Each case uses a posted sign on a day that agrees with its route, so only sign age decides: rd-64 2027-05-20 (Thu, week 3, route 2SW10A-3R, 31 days) holds; rd-65 2027-05-19 (Wed, week 3, route 2SW10A-3W, 30 days) exports; rd-66 2027-05-21 (Fri, week 3, route 2SW10A-3F, checked 2027-04-17, 34 days) holds.
+- Not added: a case for "sign checked after today". R1-R6 do not state that rule (the product enforces it, but the README does not document it), so it stays a note in the r4 results.

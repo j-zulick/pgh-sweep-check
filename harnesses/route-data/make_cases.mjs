@@ -71,5 +71,9 @@ const cases = {
   'rd-61': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3T']], input: sign('North', '2027-04-20', '09:00', '11:00'), note: 'r3: window starts one hour after now' },
   'rd-62': { kind: 'check', edits: [], input: sign('North', '2027-04-26', '09:00', '11:00', { temporary: 'unknown' }), note: 'r3: temporary signs not checked' },
   'rd-63': { kind: 'check', edits: [], input: sign('North', '2027-04-26', '09:00', '11:00', { temporary: 'posted' }), note: 'r3: temporary restriction posted' },
+  // r4 (added after the r3 review; not held-out). Sign age on a right route day, so only R5 sign age decides.
+  'rd-64': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3R']], input: sign('North', '2027-05-20', '09:00', '11:00'), note: 'r4: 3rd Thursday, sign 31 days old' },
+  'rd-65': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3W']], input: sign('North', '2027-05-19', '09:00', '11:00'), note: 'r4: 3rd Wednesday, sign exactly 30 days old' },
+  'rd-66': { kind: 'check', edits: [['set', `${A}/sweep_left`, '2SW10A-3F']], input: sign('North', '2027-05-21', '09:00', '11:00', { checked: '2027-04-17' }), note: 'r4: 3rd Friday, sign 34 days old' },
 };
 for (const [id, c] of Object.entries(cases)) writeFileSync(new URL(`./cases/${id}.json`, import.meta.url), JSON.stringify({ id, ...c }, null, 2) + '\n');

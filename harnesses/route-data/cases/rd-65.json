@@ -1,0 +1,22 @@
+{
+  "id": "rd-65",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/attributes/sweep_left",
+      "2SW10A-3W"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-05-19",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r4: 3rd Wednesday, sign exactly 30 days old"
+}
