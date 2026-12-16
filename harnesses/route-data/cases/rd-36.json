@@ -1,0 +1,22 @@
+{
+  "id": "rd-36",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/source/service",
+      "https://example.invalid/arcgis/rest/services/PavementPublic/FeatureServer"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r2: another service"
+}

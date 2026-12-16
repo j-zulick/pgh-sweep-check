@@ -1,0 +1,22 @@
+{
+  "id": "rd-34",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/fields/5/type",
+      "esriFieldTypeInteger"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r2: sweep_left declared with another type"
+}

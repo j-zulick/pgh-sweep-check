@@ -1,0 +1,22 @@
+{
+  "id": "rd-14",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/source/expectedFeatures",
+      "1"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "expected count as a string"
+}

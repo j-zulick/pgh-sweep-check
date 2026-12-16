@@ -1,0 +1,32 @@
+name: harness-replay
+on:
+  push:
+    branches: ['harness/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  harness-replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Receipt bound to an ancestor commit
+        run: node harnesses/route-data/replay.mjs --check-receipt
+      - name: Replay (no receipt write)
+        run: node harnesses/route-data/replay.mjs --no-receipt
+      - name: Negative-control arms must fail
+        run: |
+          for arm in no-direction no-route-agreement no-identity no-expected-count no-week-of-month week-off-by-one direction-either-way identity-prefix sign-age-31; do
+            set +e; node harnesses/route-data/replay.mjs --arm "$arm" --no-receipt; code=$?; set -e
+            if [ "$code" -ne 1 ]; then echo "arm $arm exit $code (want 1)"; exit 1; fi
+          done
+      - name: Harness tests
+        run: node --test harnesses/route-data/test/route-data.test.mjs
+      - name: Product tests
+        run: node --test check-sweep.mjs

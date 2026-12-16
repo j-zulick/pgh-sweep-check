@@ -1,0 +1,16 @@
+{
+  "id": "rd-02",
+  "kind": "check",
+  "edits": [],
+  "input": {
+    "side": "South",
+    "date": "2027-04-27",
+    "start": "12:00",
+    "end": "14:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "unchanged snapshot, south sign on the 4th Tuesday"
+}

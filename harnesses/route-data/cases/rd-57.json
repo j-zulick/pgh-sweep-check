@@ -1,0 +1,22 @@
+{
+  "id": "rd-57",
+  "kind": "check",
+  "edits": [
+    [
+      "set",
+      "/features/0/attributes/tostreet",
+      "MULFORD ST EXT"
+    ]
+  ],
+  "input": {
+    "side": "North",
+    "date": "2027-04-26",
+    "start": "09:00",
+    "end": "11:00",
+    "checked": "2027-04-19",
+    "rule": "posted",
+    "holiday": "ordinary",
+    "temporary": "clear"
+  },
+  "note": "r3: tostreet extended"
+}
