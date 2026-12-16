@@ -27,6 +27,8 @@ export const ARMS = {
   'week-off-by-one': ['Math.ceil(Number(date.slice(8)) / 7)', '(Math.floor(Number(date.slice(8)) / 7) + 1)'],
   'direction-either-way': ['if (!(x1 - x0 > Math.abs(y1 - y0))) return', 'if (!(Math.abs(x1 - x0) > Math.abs(y1 - y0))) return'],
   'identity-prefix': ['if (attributes[name].trim() !== expected) return', 'if (!attributes[name].trim().startsWith(expected)) return'],
+  // r4 arm: the sign-age cutoff moved from 30 to 31 days (r3 review B1).
+  'sign-age-31': ['> 30 * 86400000', '> 31 * 86400000'],
 };
 // Everything the receipt vouches for: engine, harness code, rules, frozen inputs, tests and the CI gate.
 const CODE_PATHS = [

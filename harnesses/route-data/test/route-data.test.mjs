@@ -39,8 +39,8 @@ test('--check-receipt fails on an uncommitted case edit (in a temporary clone)',
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test('the r3 arms miss the r3 cases they target', () => {
-  const want = { 'week-off-by-one': ['rd-47', 'rd-48', 'rd-49', 'rd-50', 'rd-51', 'rd-52', 'rd-53'], 'direction-either-way': ['rd-54'], 'identity-prefix': ['rd-55', 'rd-56', 'rd-57'] };
+test('the r3 and r4 arms miss the cases they target', () => {
+  const want = { 'week-off-by-one': ['rd-47', 'rd-48', 'rd-49', 'rd-50', 'rd-51', 'rd-52', 'rd-53'], 'direction-either-way': ['rd-54'], 'identity-prefix': ['rd-55', 'rd-56', 'rd-57'], 'sign-age-31': ['rd-64'] };
   for (const [arm, ids] of Object.entries(want)) {
     const r = run('--arm', arm);
     assert.equal(r.status, 1, arm);
