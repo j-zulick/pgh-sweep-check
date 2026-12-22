@@ -18,3 +18,23 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node --test check-sweep.mjs
+  route-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - name: Frozen route cases must all match
+        run: node harnesses/route-data/replay.mjs --no-receipt
+      - name: Each disabled check must be caught
+        run: |
+          for arm in no-direction no-route-agreement no-identity no-expected-count no-week-of-month week-off-by-one direction-either-way identity-prefix sign-age-31; do
+            set +e; node harnesses/route-data/replay.mjs --arm "$arm" --no-receipt; code=$?; set -e
+            if [ "$code" -ne 1 ]; then echo "arm $arm exit $code (want 1)"; exit 1; fi
+          done
+      - name: Harness tests
+        run: node --test harnesses/route-data/test/route-data.test.mjs
