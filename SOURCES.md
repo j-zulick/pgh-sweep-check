@@ -1,6 +1,6 @@
 # Sweep Check source checks
 
-Observed December 4, 2026 ET using the Mac Work shell and connected Chrome. Chrome rendered the exact corrected goal query and one usable JSON feature. The Work shell returned curl exit 6, DNS resolution failure. The offline visitor flow uses manual entry and an original fictional block. Scheduled refresh and an independently dated curb sign are still open.
+Observed December 4, 2026 ET. A browser returned one usable JSON feature for the query below. The same query from the command line failed at DNS lookup (curl exit 6). The offline visitor flow uses manual entry and an original fictional block. Scheduled refresh and an independently dated curb sign are still open.
 
 ```sh
 curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --get \
