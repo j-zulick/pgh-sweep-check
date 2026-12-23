@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 // Offline, keyless replay of the frozen route-data cases (HB-59) through the page's own engine.
 // node harnesses/route-data/replay.mjs [--arm <name>] [--no-receipt] | --check-receipt
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { hostname } from 'node:os';
 import { TextEncoder } from 'node:util';
 import { runInNewContext } from 'node:vm';
 
@@ -151,7 +150,7 @@ function main() {
   if (!arm && !args.includes('--no-receipt') && counts.miss === 0) {
     writeFileSync(join(here, 'receipt.json'), JSON.stringify({
       work_id: WORK_ID, product: 'pgh-sweep-check', commit: git(['rev-parse', 'HEAD']), started_utc: started, ended_utc: ended,
-      host: hostname(), node: process.version, cost: 0, network: false, today: TODAY, now: NOW,
+      host: process.platform, node: process.version, cost: 0, network: false, today: TODAY, now: NOW,
       answer_key_sha256: sha(join(here, 'answer-key.json')), cases_sha256: sha(join(here, 'cases.sha256')),
       engine_sha256: sha(join(repo, 'pgh-sweep-check.html')), counts, results,
     }, null, 2) + '\n');
@@ -160,4 +159,4 @@ function main() {
   return counts.miss === 0 ? 0 : 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) process.exitCode = main();
