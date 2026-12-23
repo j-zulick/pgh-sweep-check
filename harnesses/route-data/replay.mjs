@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Offline, keyless replay of the frozen route-data cases (HB-59) through the page's own engine.
 // node harnesses/route-data/replay.mjs [--arm <name>] [--no-receipt] | --check-receipt
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -160,4 +160,4 @@ function main() {
   return counts.miss === 0 ? 0 : 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) process.exitCode = main();
