@@ -1,4 +1,4 @@
-# Pittsburgh Sweep Check v0.1.0
+# Pittsburgh Sweep Check v0.2.0
 
 A driver can check one curb for one date using the exact sweeping sign and export a one-time reminder. Open [the demo](pgh-sweep-check.html) in a browser. The HTML includes the fixture and runs offline with no install.
 
