@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,4 +67,15 @@ test('unavailable evidence never exports', () => {
 test('the replay makes no network call (no fetch, http or https import)', () => {
   const src = execFileSync('cat', [replay], { encoding: 'utf8' });
   assert.doesNotMatch(src, /\bfetch\(|node:https?|from 'https?'/);
+});
+test('the replay runs when started through a symlinked path', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hb59-'));
+  try {
+    symlinkSync(fileURLToPath(new URL('../../..', import.meta.url)), join(dir, 'link'));
+    const r = spawnSync(process.execPath, [join(dir, 'link/harnesses/route-data/replay.mjs'), '--arm', 'no-week-of-month', '--no-receipt'], { encoding: 'utf8' });
+    assert.equal(r.status, 1, 'a failing arm must not exit 0 without running');
+    assert.match(r.stdout, /MISS rd-25 /);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
